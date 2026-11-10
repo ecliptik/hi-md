@@ -53,6 +53,14 @@ struct ServerReachabilityTests {
         #expect(!reducer.reduce(cellular).isOnline)
     }
 
+    @Test("An unreachable server is rechecked quickly at first, then every minute")
+    @MainActor
+    func recheckBackoff() {
+        let delays = (1...8).map { NetworkMonitor.recheckDelay(afterFailures: $0) }
+        #expect(delays == [.seconds(3), .seconds(5), .seconds(10), .seconds(20), .seconds(40),
+                           .seconds(60), .seconds(60), .seconds(60)])
+    }
+
     @Test("Only failures to reach the server count as unreachable")
     func errorClassification() {
         #expect(ServerReachability.isUnreachable(URLError(.timedOut)))

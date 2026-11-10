@@ -83,8 +83,20 @@ final class NetworkMonitor {
     private var serverProbe: (@Sendable () async -> ServerReachability)?
     private var reachabilityTask: Task<Void, Never>?
     private var physicalPathIsOnline = true
-    /// How often an unreachable server is checked again while the network itself stays up.
+    /// How often an unreachable server is checked again while the network itself stays up, once
+    /// the quicker rechecks below have failed.
     static let unreachableRecheckInterval: Duration = .seconds(60)
+    /// The first rechecks after the server is marked unreachable. A VPN such as Tailscale can take
+    /// a few seconds to reconnect after the phone unlocks, which is enough to fail two pings; these
+    /// bring the app back online soon after the tunnel is up, rather than up to a minute later.
+    static let unreachableBackoff: [Duration] = [.seconds(5), .seconds(10), .seconds(20), .seconds(40)]
+
+    /// The wait before the next ping, after `failures` failed pings in a row.
+    static func recheckDelay(afterFailures failures: Int) -> Duration {
+        guard failures >= 2 else { return .seconds(3) }
+        let step = failures - 2
+        return step < unreachableBackoff.count ? unreachableBackoff[step] : unreachableRecheckInterval
+    }
 
     init(playbackDiagnostics: PlaybackDiagnostics = PlaybackDiagnostics()) {
         self.playbackDiagnostics = playbackDiagnostics
@@ -162,7 +174,7 @@ final class NetworkMonitor {
 
     /// Checks that the active server answers and publishes the result as part of the network path.
     /// Called on path changes, when the app becomes active and when the active server changes.
-    /// Two failed pings in a row mark the server unreachable; it is then rechecked periodically.
+    /// Two failed pings in a row mark the server unreachable; it is then rechecked, quickly at first.
     func checkServerReachability(after delay: Duration = .zero) {
         guard let serverProbe, updateContinuation != nil else { return }
         reachabilityTask?.cancel()
@@ -183,8 +195,7 @@ final class NetworkMonitor {
                     failures += 1
                     if failures >= 2 { self.publishServerReachable(false) }
                 }
-                let wait: Duration = failures >= 2 ? Self.unreachableRecheckInterval : .seconds(3)
-                do { try await Task.sleep(for: wait) } catch { return }
+                do { try await Task.sleep(for: Self.recheckDelay(afterFailures: failures)) } catch { return }
             }
         }
     }
