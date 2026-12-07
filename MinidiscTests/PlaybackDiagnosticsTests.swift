@@ -64,7 +64,7 @@ struct PlaybackDiagnosticsTests {
                 supportsIPv4: true,
                 supportsIPv6: true,
                 interfaces: [.wifi],
-                gateways: ["192.168.1.1"]
+                gateways: ["192.0.2.1"]
             )
         )
         diagnostics.record(.networkPathChanged(PlaybackDiagnostics.NetworkPath(path)))
@@ -86,7 +86,7 @@ struct PlaybackDiagnosticsTests {
         #expect(!report.contains("secret.music.example"))
         #expect(!report.contains("private/path"))
         #expect(!report.contains("do-not-share"))
-        #expect(!report.contains("192.168.1.1"))
+        #expect(!report.contains("192.0.2.1"))
         #expect(!report.contains(version.serverID.uuidString))
         #expect(report.contains("custom-header-count=2"))
         #expect(report.contains("interfaces=wifi"))

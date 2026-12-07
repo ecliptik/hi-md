@@ -82,7 +82,7 @@ struct TailscaleServerAddressTests {
     @Test("An IPv6 literal is refused with its own error before any request")
     func ipv6LiteralIsRefused() async throws {
         await #expect(throws: ConnectionTestError.ipv6Unsupported) {
-            try await service().testConnection(url: "http://[fd7a:115c:a1e0::1234]:4533", username: "u", password: "p", customHeaders: [:])
+            try await service().testConnection(url: "http://[2001:db8::1234]:4533", username: "u", password: "p", customHeaders: [:])
         }
     }
 
