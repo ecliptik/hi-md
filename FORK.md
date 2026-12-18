@@ -26,10 +26,12 @@ Then build, run the `MinidiscTests` scheme and `./Scripts/doctor.sh --build` bef
 
 The project carries no signing team. `Config/Signing.xcconfig` is the project-level base configuration for Debug and Release; it sets an empty `DEVELOPMENT_TEAM` and includes `Config/Signing.local.xcconfig` if it exists. That file is git-ignored; copy `Config/Signing.local.xcconfig.example` to create it and set your own team ID. Targets must not set `DEVELOPMENT_TEAM` themselves, because a target setting overrides the xcconfig. The one exception is the UI-test runner, which signs locally with an empty team.
 
-A free personal team works, with two limits:
+The fork's team is a paid Apple Developer Program team, so `Minidisc.entitlements` carries `com.apple.developer.siri` and the Settings row for Siri access is shown (`SiriKitEntitlement.isPresent`). A free personal team works with two changes and one limit:
 
-- It cannot use the Siri capability, so `com.apple.developer.siri` is left out of `Minidisc.entitlements`. Upstream's SiriKit play handler stays but goes unused, and App Shortcuts still work.
+- It cannot use the Siri capability: remove `com.apple.developer.siri` from `Minidisc.entitlements` and `Minidisc-Simulator.entitlements` and set `SiriKitEntitlement.isPresent` to `false`. Upstream's SiriKit play handler then goes unused, and App Shortcuts still work.
 - Apple allows only 10 new App IDs per 7 days across all of the team's apps. Hi-MD uses three: the app, the widget extension and the watch app.
+
+CarPlay stays simulator-only (`Minidisc-Simulator.entitlements`) until Apple grants the CarPlay audio entitlement to the team; it is requested at developer.apple.com/contact/carplay, even on a paid team.
 
 ## Fork-specific changes to keep during merges
 

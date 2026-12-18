@@ -162,13 +162,15 @@ final class MinidiscUXVerificationTests: XCTestCase {
     }
 
     func testFixtureSiriSettings() async throws {
-        // The fork's free personal team cannot sign the SiriKit entitlement, so the row is hidden
-        // (SiriKitEntitlement.isPresent in the app). Re-enable this test when it is restored.
-        try XCTSkipIf(true, "SiriKit entitlement is not available to the fork's signing team")
         try await launchFixtureApp()
         try tap(app.buttons["Réglages"], named: "siri-settings")
         try tap(app.buttons["Application"], named: "siri-application-settings")
         let authorization = app.buttons["siri-authorization"]
+        // The Siri section sits below the mood settings, past the fold, where the List hasn't
+        // created its row yet. Scroll down until it exists.
+        for _ in 0..<8 where !authorization.waitForExistence(timeout: 2) {
+            app.swipeUp(velocity: .slow)
+        }
         try require(authorization)
         XCTAssertTrue(authorization.isEnabled)
         XCTAssertTrue(authorization.label.contains("Activer Siri") || authorization.label.contains("Gérer l’accès à Siri") || authorization.label.contains("Ouvrir les réglages"))
