@@ -30,6 +30,7 @@ CLAUDE.local.md
 # Signing: each developer's own team lives in a git-ignored override (see Config/Signing.xcconfig)
 Config/Signing.local.xcconfig
 Config/*.local.xcconfig
+Config/*.local.env
 
 # Build output
 DerivedData/

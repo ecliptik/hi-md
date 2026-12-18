@@ -31,6 +31,8 @@ The fork's team is a paid Apple Developer Program team, so `Minidisc.entitlement
 - It cannot use the Siri capability: remove `com.apple.developer.siri` from `Minidisc.entitlements` and `Minidisc-Simulator.entitlements` and set `SiriKitEntitlement.isPresent` to `false`. Upstream's SiriKit play handler then goes unused, and App Shortcuts still work.
 - Apple allows only 10 new App IDs per 7 days across all of the team's apps. Hi-MD uses three: the app, the widget extension and the watch app.
 
+`Scripts/deploy.sh [phone|mac|all]` builds and installs on a device and this Mac with an App Store Connect API key, so provisioning doesn't depend on Xcode's account being signed in. Its key ID, issuer, key command and device ID come from the git-ignored `Config/Deploy.local.env` (see `Config/Deploy.local.env.example`).
+
 CarPlay stays simulator-only (`Minidisc-Simulator.entitlements`) until Apple grants the CarPlay audio entitlement to the team; it is requested at developer.apple.com/contact/carplay, even on a paid team.
 
 ## Fork-specific changes to keep during merges
