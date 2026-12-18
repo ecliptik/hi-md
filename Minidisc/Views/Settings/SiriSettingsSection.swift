@@ -2,11 +2,11 @@ import Intents
 import SwiftUI
 
 /// Whether this build carries `com.apple.developer.siri`. Without it, any INPreferences call
-/// throws an Objective-C exception and terminates the app. The fork's free personal team cannot
-/// use the entitlement (see FORK.md); set this to true when restoring it in Minidisc.entitlements.
-/// App Intents, including the iOS 27 audio actions, do not need it.
+/// throws an Objective-C exception and terminates the app. A free personal team cannot use the
+/// entitlement (see FORK.md): such a build removes it from both Minidisc entitlements files and sets
+/// this to false. App Intents, including the iOS 27 audio actions, do not need it.
 nonisolated enum SiriKitEntitlement {
-    static let isPresent = false
+    static let isPresent = true
 }
 
 /// The SiriKit authorization row, shown only when the build has the Siri entitlement.

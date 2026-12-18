@@ -113,7 +113,7 @@ The Mac app can also be downloaded from [Releases](https://github.com/ecliptik/h
 
 - A Mac with Xcode 27 or later.
 - A Subsonic, OpenSubsonic or Navidrome server.
-- For a device build, an Apple Developer account. The free personal team is enough, with the limits below.
+- For a device build, a paid Apple Developer Program membership, or a free personal team with the changes below.
 
 Steps:
 
@@ -142,7 +142,7 @@ Steps:
 
 5. On first launch, enter your server address, username and password and tap **Connect**. Headers for a reverse proxy go under **Advanced**.
 
-A free personal team can't use the Siri capability, so the Siri entitlement is left out and Siri's own play requests go unused; App Shortcuts still work. It can also register only 10 new App IDs per 7 days, and the app, the widget extension and the watch app take three.
+The app carries the Siri entitlement, which a free personal team can't sign. To build with one, remove `com.apple.developer.siri` from `Minidisc/Minidisc.entitlements` and `Minidisc/Minidisc-Simulator.entitlements` and set `SiriKitEntitlement.isPresent` to `false`; Siri's own play requests then go unused, and App Shortcuts still work. A free team can also register only 10 new App IDs per 7 days, and the app, the widget extension and the watch app take three.
 
 ### Checks
 
