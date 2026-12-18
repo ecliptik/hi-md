@@ -37,7 +37,7 @@ DMG="$OUT/Hi-MD-$VERSION.dmg"
 rm -rf "$ARCHIVE" "$EXPORT" "$DMG" "$OUT/dmg"
 mkdir -p "$OUT"
 
-echo "Archiving Hi-MD $VERSION…"
+echo "Archiving Hi-MD ${VERSION}…"
 xcodebuild archive -project Minidisc.xcodeproj -scheme MinidiscMac -configuration Release \
     -destination 'generic/platform=macOS' -archivePath "$ARCHIVE" -allowProvisioningUpdates -quiet
 
@@ -67,7 +67,7 @@ if [ -n "${REQUIRE_SIGNER:-}" ] && [ "$IDENTITY" != "$REQUIRE_SIGNER" ]; then
     exit 1
 fi
 
-echo "Making $DMG…"
+echo "Making ${DMG}…"
 mkdir -p "$OUT/dmg"
 ditto "$APP" "$OUT/dmg/Hi-MD.app"
 ln -s /Applications "$OUT/dmg/Applications"
