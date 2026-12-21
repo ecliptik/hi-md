@@ -91,13 +91,15 @@ struct LibrarySearchExperienceTests {
     ]
 
     @Test("Online ranking keeps the order of scoring inside the comparator")
-    func onlineOrderMatchesLegacy() throws {
+    func onlineOrderMatchesLegacy() async throws {
         let results = try PerformanceFixtures.searchResult(artists: 50, albums: 100, songs: 200)
         let playlists = PerformanceFixtures.playlists(40)
         for query in Self.equivalenceQueries {
             let ranked = LibrarySearchRanking.matches(query: query, results: results, playlists: playlists).map(\.id)
             let legacy = LegacyHotPaths.onlineMatches(query: query, results: results, playlists: playlists).map(\.id)
             #expect(ranked == legacy, "query '\(query)'")
+            // The old ranking is slow by design; let other main-actor tests in between queries.
+            await Task.yield()
         }
     }
 

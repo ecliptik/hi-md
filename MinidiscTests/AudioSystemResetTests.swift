@@ -125,8 +125,8 @@ struct AudioSystemResetTests {
             crossfadeDuration: 0, leadInTrim: 0, replayGainDB: 0,
             expectedCurrentTrackID: "first"
         )
-        let deadline = ContinuousClock.now + .seconds(10)
-        while recorder.failedTrackIDs.isEmpty, ContinuousClock.now < deadline {
+        var deadline = PollDeadline(.seconds(10))
+        while recorder.failedTrackIDs.isEmpty, !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(50))
         }
         #expect(recorder.failedTrackIDs == ["next"])

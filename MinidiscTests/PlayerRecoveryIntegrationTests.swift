@@ -21,6 +21,8 @@ private nonisolated final class RecoveryTestEngine: AudioEngine, Sendable {
         var sourceURL: URL?
         var preloads: [(trackID: String, expectedCurrentTrackID: String)] = []
         var buffered: Double = 0
+        var dataArriving = false
+        var arrivingDataReads = 0
     }
     private let storage = Mutex(Storage())
     var delegate: AudioEngineDelegate? {
@@ -48,9 +50,17 @@ private nonisolated final class RecoveryTestEngine: AudioEngine, Sendable {
         return token
     }
     func startAdvancing() { storage.withLock { if !$0.poisoned { $0.playingSince = Date() } } }
-    /// Data arriving while playback waits.
-    func receiveData(seconds: Double) { storage.withLock { $0.buffered += seconds } }
-    var bufferedDuration: TimeInterval { storage.withLock { $0.buffered } }
+    /// While on, every look at the buffer finds another second of data, so "data keeps arriving"
+    /// holds however late a recovery check runs.
+    func setDataArriving(_ arriving: Bool) { storage.withLock { $0.dataArriving = arriving } }
+    /// Looks at the buffer while data was arriving: two per recovery check, when armed and when deciding.
+    var arrivingDataReads: Int { storage.withLock { $0.arrivingDataReads } }
+    var bufferedDuration: TimeInterval {
+        storage.withLock {
+            if $0.dataArriving { $0.buffered += 1; $0.arrivingDataReads += 1 }
+            return $0.buffered
+        }
+    }
     func pause() { storage.withLock { $0.playingSince = nil } }
     func resume() {}
     func stop() { storage.withLock { $0.stops += 1; $0.active = false; $0.playingSince = nil } }
@@ -314,8 +324,8 @@ private struct RecoveryHarness {
     }
 
     func waitUntil(_ condition: @MainActor () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(6)
-        while !(await condition()), ContinuousClock.now < deadline {
+        var deadline = PollDeadline(.seconds(6))
+        while !(await condition()), !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(await condition(), "\(report)\nEngine plays=\(engine.playCount) position=\(engine.progress)")
@@ -1255,8 +1265,16 @@ struct NowPlayingBufferingTests {
 @Suite("Stall recovery while data arrives", .serialized, .timeLimit(.minutes(1)))
 @MainActor
 struct PatientStallRecoveryTests {
+    /// The counts when the stall under test begins. In a busy run, starting the song can outlast the
+    /// startup grace, and the player then rightly rebuilds it once before the stall: only what
+    /// happens after this point belongs to the test.
+    private struct Baseline {
+        let plays: Int
+        let availabilityCalls: Int
+    }
+
     /// Starts song "a" and lets it play into the middle of the track.
-    private func playing(_ h: RecoveryHarness) async throws {
+    private func playing(_ h: RecoveryHarness) async throws -> Baseline {
         try await h.play()
         try await h.waitUntil { h.report.contains("engine state=buffering") }
         _ = await h.engine.seek(to: 60)
@@ -1265,23 +1283,22 @@ struct PatientStallRecoveryTests {
         await h.player.handleEngineState(.playing, playbackToken: h.engine.token)
         // The startup watch confirms the item by its moving playhead before the stall begins.
         try await h.waitUntil { h.report.contains("progress-validated") }
+        return Baseline(plays: h.engine.playCount, availabilityCalls: await h.resolver.availabilityCalls)
     }
 
     @Test func aStallIsNotRebuiltWhileDataKeepsArrivingAndSkipsTheServerCheck() async throws {
         let h = try RecoveryHarness(startupGrace: .milliseconds(800), stallGrace: .milliseconds(100),
-                                    dataFlowingGrace: .milliseconds(900))
-        try await playing(h)
+                                    dataFlowingGrace: .seconds(60))
+        let start = try await playing(h)
+        h.engine.setDataArriving(true)
         await h.player.handleEngineState(.buffering, playbackToken: h.engine.token)
-        // Data trickles in long past the 100 ms stall grace: the buffered item must be kept.
-        for _ in 0..<15 {
-            h.engine.receiveData(seconds: 1)
-            try await Task.sleep(for: .milliseconds(40))
-        }
-        #expect(h.engine.playCount == 1)
-        #expect(!h.report.contains("item-rebuilt"))
+        // Data trickles in past the stall grace and several rechecks: the buffered item must be kept.
+        try await h.waitUntil { h.engine.arrivingDataReads >= 10 }
+        #expect(h.engine.playCount == start.plays)
         // Data stops arriving; the next check rebuilds the item without asking the server.
-        try await h.waitUntil { h.engine.playCount == 2 }
-        #expect(await h.resolver.availabilityCalls == 0)
+        h.engine.setDataArriving(false)
+        try await h.waitUntil { h.engine.playCount == start.plays + 1 }
+        #expect(await h.resolver.availabilityCalls == start.availabilityCalls)
         #expect(h.state.position >= 60)
         await h.player.stop()
     }
@@ -1289,41 +1306,43 @@ struct PatientStallRecoveryTests {
     @Test func aStallWithNothingArrivingIsRebuiltAfterTheShortGrace() async throws {
         let h = try RecoveryHarness(startupGrace: .milliseconds(800), stallGrace: .milliseconds(100),
                                     dataFlowingGrace: .seconds(10))
-        try await playing(h)
+        let start = try await playing(h)
         let stalled = ContinuousClock.now
         await h.player.handleEngineState(.buffering, playbackToken: h.engine.token)
-        try await h.waitUntil { h.engine.playCount == 2 }
-        #expect(stalled.duration(to: .now) < .seconds(2))
-        #expect(await h.resolver.availabilityCalls == 0)
+        try await h.waitUntil { h.engine.playCount == start.plays + 1 }
+        // Well inside the 10 s grace for a stall with data still arriving.
+        #expect(stalled.duration(to: .now) < .seconds(8))
+        #expect(await h.resolver.availabilityCalls == start.availabilityCalls)
         await h.player.stop()
     }
 
     @Test func aStallWithACompleteCopySwitchesAtOnce() async throws {
         let h = try RecoveryHarness(startupGrace: .milliseconds(800), stallGrace: .seconds(20))
-        try await playing(h)
+        let start = try await playing(h)
         // The first stall arms the long stream grace; the copy then completes.
         await h.player.handleEngineState(.buffering, playbackToken: h.engine.token)
         await h.resolver.useCachedSource()
         let stalled = ContinuousClock.now
         await h.player.handleEngineState(.buffering, playbackToken: h.engine.token)
-        try await h.waitUntil { h.engine.playCount == 2 }
-        #expect(stalled.duration(to: .now) < .seconds(2))
+        try await h.waitUntil { h.engine.playCount == start.plays + 1 }
+        // Well inside the 20 s stream grace the finished copy must not wait for.
+        #expect(stalled.duration(to: .now) < .seconds(15))
         #expect(h.engine.sourceURL?.lastPathComponent == "recovery-test-cache.m4a")
-        #expect(await h.resolver.availabilityCalls == 0)
+        #expect(await h.resolver.availabilityCalls == start.availabilityCalls)
         #expect(h.state.position >= 60)
         await h.player.stop()
     }
 
     @Test func aLowerQualityCopyWaitsLikeTheStreamBeforeTakingOver() async throws {
-        let h = try RecoveryHarness(startupGrace: .milliseconds(800), stallGrace: .milliseconds(600))
-        try await playing(h)
+        let h = try RecoveryHarness(startupGrace: .milliseconds(800), stallGrace: .seconds(2))
+        let start = try await playing(h)
         await h.resolver.useLowerQualityCachedSource()
         await h.player.handleEngineState(.buffering, playbackToken: h.engine.token)
         try await Task.sleep(for: .milliseconds(250))
-        #expect(h.engine.playCount == 1, "A brief stall must not drop a Wi-Fi original to a cellular transcode")
-        try await h.waitUntil { h.engine.playCount == 2 }
+        #expect(h.engine.playCount == start.plays, "A brief stall must not drop a Wi-Fi original to a cellular transcode")
+        try await h.waitUntil { h.engine.playCount == start.plays + 1 }
         #expect(h.engine.sourceURL?.lastPathComponent == "recovery-test-cache.m4a")
-        #expect(await h.resolver.availabilityCalls == 0)
+        #expect(await h.resolver.availabilityCalls == start.availabilityCalls)
         await h.player.stop()
     }
 
@@ -1334,23 +1353,23 @@ struct PatientStallRecoveryTests {
                                     cacheSession: AudioDownloadStubProtocol.session(),
                                     streamCacheFormat: .matchStream, stallGrace: .seconds(20))
         cache.onStore = { await h.resolver.useCachedSource() }
-        try await playing(h)
+        let start = try await playing(h)
         await h.player.handleEngineState(.buffering, playbackToken: h.engine.token)
-        #expect(h.engine.playCount == 1)
+        #expect(h.engine.playCount == start.plays)
         try await h.waitUntil { cache.trackCount == 1 }
-        try await h.waitUntil { h.engine.playCount == 2 }
+        try await h.waitUntil { h.engine.playCount == start.plays + 1 }
         #expect(h.engine.sourceURL?.lastPathComponent == "recovery-test-cache.m4a")
-        #expect(await h.resolver.availabilityCalls == 0)
+        #expect(await h.resolver.availabilityCalls == start.availabilityCalls)
         await h.player.stop()
     }
 
     @Test func anItemFailureStillAsksTheServerWhetherTheSongExists() async throws {
         let h = try RecoveryHarness(startupGrace: .milliseconds(800))
+        let start = try await playing(h)
         await h.resolver.configure(missing: ["a"])
-        try await playing(h)
         await h.player.handleEngineError(.init(error: URLError(.badServerResponse)), playbackToken: h.engine.token)
         try await h.waitUntil { h.state.currentTrack?.id == "b" }
-        #expect(await h.resolver.availabilityCalls == 1)
+        #expect(await h.resolver.availabilityCalls == start.availabilityCalls + 1)
         await h.player.stop()
     }
 }

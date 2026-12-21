@@ -29,7 +29,7 @@ nonisolated enum AIRecommendationProvider: String, CaseIterable, Identifiable, S
     var defaultModel: String? {
         switch self {
         case .appleIntelligence: nil
-        case .anthropic: "claude-opus-5-5"
+        case .anthropic: "claude-opus-5-6"
         case .openAI: "gpt-5.6-terra"
         }
     }

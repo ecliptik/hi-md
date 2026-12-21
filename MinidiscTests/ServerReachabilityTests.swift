@@ -129,13 +129,21 @@ struct PendingScrobbleQueueTests {
     }
 
     @Test("The oldest plays are dropped once the queue is full")
-    func queueIsBounded() async {
+    func queueIsBounded() async throws {
         let url = fileURL()
         defer { try? FileManager.default.removeItem(at: url) }
-        let queue = PendingScrobbleQueue(fileURL: url)
         let server = UUID()
-        for index in 0..<(PendingScrobbleQueue.capacity + 3) {
-            await queue.enqueue(PendingScrobble(songId: "\(index)", serverId: server, playedAt: Date()))
+        func play(_ index: Int) -> PendingScrobble {
+            PendingScrobble(songId: "\(index)", serverId: server, playedAt: Date(timeIntervalSince1970: Double(index)))
+        }
+        // Start from a full file: every enqueue rewrites it, so filling it one play at a time took
+        // half a minute of CPU and starved the tests running alongside.
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode((0..<PendingScrobbleQueue.capacity).map(play)).write(to: url)
+        let queue = PendingScrobbleQueue(fileURL: url)
+        #expect(await queue.count == PendingScrobbleQueue.capacity)
+        for index in PendingScrobbleQueue.capacity..<(PendingScrobbleQueue.capacity + 3) {
+            await queue.enqueue(play(index))
         }
         let pending = await queue.pending(serverId: server)
         #expect(pending.count == PendingScrobbleQueue.capacity)

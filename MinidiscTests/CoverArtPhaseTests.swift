@@ -172,8 +172,7 @@ struct MissingCoverCacheTests {
         let server = FakeCoverServer(.image, holds: true)
         let cache = makeCache(server)
         let load = Task { await cache.load(coverArtId: "al-slow") }
-        for _ in 0..<200 where !server.isHolding { try await Task.sleep(for: .milliseconds(10)) }
-        try #require(server.isHolding)
+        try #require(await pollUntil { server.isHolding })
         #expect(cache.phase(for: "al-slow") == .loading)
         #expect(!cache.isMissing("al-slow"))
         server.release()
@@ -192,7 +191,7 @@ struct MissingCoverCacheTests {
         let held = FakeCoverServer(.transportError, holds: true)
         let heldCache = makeCache(held)
         let load = Task { await heldCache.load(coverArtId: "al-cancelled") }
-        for _ in 0..<200 where !held.isHolding { try await Task.sleep(for: .milliseconds(10)) }
+        try #require(await pollUntil { held.isHolding })
         load.cancel()
         held.release()
         _ = await load.value

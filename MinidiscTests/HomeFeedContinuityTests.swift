@@ -44,8 +44,8 @@ struct HomeFeedContinuityTests {
         let source = HomeFeedSource(failHistory: true, waitForGenres: true)
         let model = HomeFeedViewModel(libraryService: source)
         let load = Task { await model.load() }
-        let deadline = ContinuousClock.now + .seconds(15)
-        while (!(await source.waiting) || model.recentlyAdded.isEmpty), ContinuousClock.now < deadline {
+        var deadline = PollDeadline(.seconds(15))
+        while (!(await source.waiting) || model.recentlyAdded.isEmpty), !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(10))
         }
         #expect(model.recentlyAdded.map(\.id) == ["a"])
@@ -78,8 +78,8 @@ struct HomeFeedContinuityTests {
         let source = HomeFeedSource(waitForGenres: true)
         let model = HomeFeedViewModel(libraryService: source)
         let load = Task { await model.load() }
-        let deadline = ContinuousClock.now + .seconds(15)
-        while (!(await source.waiting) || model.recentlyAdded.isEmpty), ContinuousClock.now < deadline {
+        var deadline = PollDeadline(.seconds(15))
+        while (!(await source.waiting) || model.recentlyAdded.isEmpty), !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(10))
         }
         load.cancel()

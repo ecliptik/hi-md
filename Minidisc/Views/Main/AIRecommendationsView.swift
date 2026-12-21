@@ -328,7 +328,7 @@ struct AIRecommendationSettingsView: View {
                     VStack(alignment: .leading, spacing: MinidiscSpacing.xs) {
                         Text("Leave Model empty to use \(provider.defaultModel ?? ""), or enter any model your key can use.")
                         if provider == .anthropic {
-                            Text("claude-sonnet-5-5 and claude-haiku-5-5 answer faster and cost less.")
+                            Text("claude-sonnet-5-6 and claude-haiku-5-5 answer faster and cost less.")
                         }
                         Text("Keys are stored in the keychain on this device.")
                     }

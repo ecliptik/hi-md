@@ -250,9 +250,8 @@ struct LyricsViewModelScrollTests {
         vm.userStartedScrolling()
         #expect(vm.isUserScrolling == true)
 
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(10))
-        while vm.isUserScrolling, clock.now < deadline {
+        var deadline = PollDeadline(.seconds(10))
+        while vm.isUserScrolling, !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(100))
         }
         #expect(vm.isUserScrolling == false)

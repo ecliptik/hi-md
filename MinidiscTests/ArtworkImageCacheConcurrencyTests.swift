@@ -205,8 +205,8 @@ private actor RevalidationDataLoader {
 private func eventuallyArtwork(
     _ condition: @escaping @MainActor () async -> Bool
 ) async -> Bool {
-    let deadline = ContinuousClock.now + .seconds(5)
-    while ContinuousClock.now < deadline {
+    var deadline = PollDeadline(.seconds(5))
+    while !deadline.hasPassed() {
         if await condition() { return true }
         try? await Task.sleep(for: .milliseconds(2))
     }

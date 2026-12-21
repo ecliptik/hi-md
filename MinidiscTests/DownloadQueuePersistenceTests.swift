@@ -75,8 +75,8 @@ struct DownloadQueuePersistenceTests {
     }
 
     private func wait(_ condition: @MainActor () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(3)
-        while !(await condition()), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        var deadline = PollDeadline(.seconds(3))
+        while !(await condition()), !deadline.hasPassed() { try await Task.sleep(for: .milliseconds(10)) }
         try #require(await condition())
     }
 

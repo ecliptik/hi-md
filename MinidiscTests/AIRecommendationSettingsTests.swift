@@ -48,7 +48,7 @@ struct AIRecommendationSettingsTests {
 
         let settings = AIRecommendationSettings(keychain: RecommendationKeychain(), defaults: defaults)
         #expect(settings.provider == .appleIntelligence)
-        #expect(settings.model(for: .anthropic) == "claude-opus-5-5")
+        #expect(settings.model(for: .anthropic) == "claude-opus-5-6")
         #expect(settings.model(for: .openAI) == "gpt-5.6-terra")
         #expect(settings.model(for: .appleIntelligence).isEmpty)
     }
