@@ -88,7 +88,7 @@ struct AIRecommendationCloudClientTests {
         let (client, session) = makeClient()
         defer { session.invalidateAndCancel() }
 
-        _ = try await client.recommend(profile, provider: .anthropic, key: fixtureKey, model: "claude-opus-5-5")
+        _ = try await client.recommend(profile, provider: .anthropic, key: fixtureKey, model: "claude-opus-5-6")
 
         let request = try #require(CloudStubProtocol.lastRequest)
         #expect(request.url == AIRecommendationCloudClient.anthropicEndpoint)
@@ -97,7 +97,7 @@ struct AIRecommendationCloudClientTests {
         #expect(request.value(forHTTPHeaderField: "anthropic-version") == "2023-06-01")
         #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
         let body = try #require(CloudStubProtocol.lastBody)
-        #expect(body["model"] as? String == "claude-opus-5-5")
+        #expect(body["model"] as? String == "claude-opus-5-6")
         #expect(body["max_tokens"] as? Int == AIRecommendationCloudClient.maxTokens)
         #expect(body["system"] as? String == AIListeningProfile.systemPrompt)
         let messages = try #require(body["messages"] as? [[String: Any]])

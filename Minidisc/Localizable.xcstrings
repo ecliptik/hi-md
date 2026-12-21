@@ -63611,54 +63611,54 @@
         }
       }
     },
-    "claude-sonnet-5-5 and claude-haiku-5-5 answer faster and cost less." : {
+    "claude-sonnet-5-6 and claude-haiku-5-5 answer faster and cost less." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "claude-sonnet-5-5 und claude-haiku-5-5 antworten schneller und kosten weniger."
+            "value" : "claude-sonnet-5-6 und claude-haiku-5-5 antworten schneller und kosten weniger."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα claude-sonnet-5-5 και claude-haiku-5-5 απαντούν πιο γρήγορα και κοστίζουν λιγότερο."
+            "value" : "Τα claude-sonnet-5-6 και claude-haiku-5-5 απαντούν πιο γρήγορα και κοστίζουν λιγότερο."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "claude-sonnet-5-5 y claude-haiku-5-5 responden más rápido y cuestan menos."
+            "value" : "claude-sonnet-5-6 y claude-haiku-5-5 responden más rápido y cuestan menos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "claude-sonnet-5-5 et claude-haiku-5-5 répondent plus vite et coûtent moins cher."
+            "value" : "claude-sonnet-5-6 et claude-haiku-5-5 répondent plus vite et coûtent moins cher."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "claude-sonnet-5-5 e claude-haiku-5-5 rispondono più velocemente e costano meno."
+            "value" : "claude-sonnet-5-6 e claude-haiku-5-5 rispondono più velocemente e costano meno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "claude-sonnet-5-5とclaude-haiku-5-5は応答が速く、料金も安くなります。"
+            "value" : "claude-sonnet-5-6とclaude-haiku-5-5は応答が速く、料金も安くなります。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "claude-sonnet-5-5 和 claude-haiku-5-5 响应更快、费用更低。"
+            "value" : "claude-sonnet-5-6 和 claude-haiku-5-5 响应更快、费用更低。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "claude-sonnet-5-5 和 claude-haiku-5-5 回應更快、費用更低。"
+            "value" : "claude-sonnet-5-6 和 claude-haiku-5-5 回應更快、費用更低。"
           }
         }
       }
