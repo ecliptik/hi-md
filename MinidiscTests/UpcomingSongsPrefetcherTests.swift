@@ -101,8 +101,8 @@ struct UpcomingSongsPrefetcherTests {
     }
 
     private func waitUntil(_ condition: () async -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(8)
-        while !(await condition()), ContinuousClock.now < deadline {
+        var deadline = PollDeadline(.seconds(8))
+        while !(await condition()), !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(20))
         }
         try #require(await condition())

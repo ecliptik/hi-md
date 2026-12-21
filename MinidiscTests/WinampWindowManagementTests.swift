@@ -238,11 +238,17 @@ struct WinampShadeTests {
             #expect(big.width == one.width * scale && big.height == one.height * scale)
             let pixels = rgbaPixels(big)
             var mismatches = 0
-            for y in 0..<big.height {
-                for x in 0..<big.width {
-                    let source = ((y / scale) * one.width + x / scale) * 4
-                    let target = (y * big.width + x) * 4
-                    if pixels[target..<target + 4] != base[source..<source + 4] { mismatches += 1 }
+            // Whole pixels, not 4-byte slices: comparing slices held the main actor for over a second.
+            base.withUnsafeBytes { base in
+                pixels.withUnsafeBytes { pixels in
+                    for y in 0..<big.height {
+                        for x in 0..<big.width {
+                            let source = ((y / scale) * one.width + x / scale) * 4
+                            let target = (y * big.width + x) * 4
+                            if pixels.loadUnaligned(fromByteOffset: target, as: UInt32.self)
+                                != base.loadUnaligned(fromByteOffset: source, as: UInt32.self) { mismatches += 1 }
+                        }
+                    }
                 }
             }
             #expect(mismatches == 0, "\(mismatches) pixels differ at \(scale)×")

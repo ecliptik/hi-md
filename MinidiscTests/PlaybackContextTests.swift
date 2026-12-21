@@ -157,8 +157,8 @@ private struct ContextHarness {
     }
 
     func waitUntil(_ what: String, _ condition: @MainActor () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(5)
-        while !condition(), ContinuousClock.now < deadline {
+        var deadline = PollDeadline(.seconds(5))
+        while !condition(), !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(10))
         }
         try #require(condition(), "Timed out waiting for \(what)")

@@ -111,8 +111,8 @@ private func makeCache(
 private func eventually(
     _ condition: @escaping @Sendable () async -> Bool
 ) async -> Bool {
-    let deadline = ContinuousClock.now + .seconds(5)
-    while ContinuousClock.now < deadline {
+    var deadline = PollDeadline(.seconds(5))
+    while !deadline.hasPassed() {
         if await condition() { return true }
         try? await Task.sleep(for: .milliseconds(2))
     }

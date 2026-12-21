@@ -118,8 +118,8 @@ struct FlacStreamingTests {
         engine.play(trackID: "flac", url: url, headers: [:])
         defer { engine.stop() }
 
-        let deadline = ContinuousClock.now + .seconds(15)
-        while engine.progress < 0.3, ContinuousClock.now < deadline {
+        var deadline = PollDeadline(.seconds(15))
+        while engine.progress < 0.3, !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(100))
         }
         #expect(engine.progress >= 0.3, "playback never started; failures: \(recorder.recorded)")

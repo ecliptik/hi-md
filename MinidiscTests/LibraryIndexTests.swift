@@ -579,9 +579,8 @@ struct LibraryIndexTests {
             try await synchronizer.refreshTracks(serverID: serverID)
         }
 
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(5))
-        while await source.scanCounts().songs == 0, clock.now < deadline {
+        var deadline = PollDeadline(.seconds(5))
+        while await source.scanCounts().songs == 0, !deadline.hasPassed() {
             try await Task.sleep(for: .milliseconds(10))
         }
         let scanStarted = await source.scanCounts().songs == 1
