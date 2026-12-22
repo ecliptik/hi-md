@@ -29,7 +29,8 @@ struct HomeView: View {
                     AutoCachingIndicator(sync: sync) { showSettings = true }
                 }
             }
-            ToolbarItem(placement: .primaryAction) {
+            // Settings stays put; the caching indicator is the one to go when space runs out.
+            ToolbarItem(placement: .topBarPinnedTrailing) {
                 Button("Settings", systemImage: "gearshape.fill") { showSettings = true }
                     .tint(.primary)
             }
@@ -37,6 +38,7 @@ struct HomeView: View {
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .navigationDestination(for: HomeDestination.self) { destination in
             resolve(destination)
+                .trialTitleBarHiding()
         }
         .task(id: LoadIdentity(serverID: container?.serverState.activeServer?.id, online: isOnline)) {
             guard let c = container, let serverID = c.serverState.activeServer?.id else { return }

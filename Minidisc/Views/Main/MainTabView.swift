@@ -56,14 +56,15 @@ struct MainTabView: View {
             .accessibilityHidden(playerPresentation.attachExpandedPlayer)
             .overlay(alignment: .topLeading) {
                 if playerPresentation.attachExpandedPlayer {
-                    PlayerContainer(configuration: playerPresentation)
+                    PlayerContainer(configuration: playerPresentation, isOverlay: true)
                         .transition(.identity)
                 }
             }
-            .tabViewBottomAccessory(isEnabled: hasTrack && !playerPresentation.attachExpandedPlayer) {
-                PlayerContainer(configuration: playerPresentation)
+            .tabViewBottomAccessory(isEnabled: hasTrack && !playerPresentation.replacesAccessory) {
+                PlayerContainer(configuration: playerPresentation, isOverlay: false)
+                    .accessibilityHidden(playerPresentation.attachExpandedPlayer)
             }
-            .tabBarMinimizeBehavior(.onScrollDown)
+            .tabBarMinimizeBehavior(InterfaceTrial.shared.scrollHiding == .titleBar ? .never : .onScrollDown)
             .onChange(of: hasTrack) { _, hasTrack in
                 if !hasTrack { playerPresentation.reset() }
             }
@@ -92,22 +93,28 @@ struct MainTabView: View {
                 Tab("Home", image: "HomeTabIcon", value: AppTab.home) {
                     NavigationStack(path: $homePath) {
                         HomeView()
+                            .trialTitleBarHiding()
                     }
                 }
 
                 Tab("Discover", systemImage: "square.grid.2x2.fill", value: AppTab.discover) {
                     NavigationStack(path: $discoverPath) {
                         DiscoverView()
+                            .trialTitleBarHiding()
                             .resolvesHomeDestinations()
                     }
                 }
 
             }
 
-            Tab("Library", systemImage: "music.note.square.stack.fill", value: AppTab.library) {
+            Tab("Library", systemImage: "music.note.square.stack.fill", value: AppTab.library,
+                role: InterfaceTrial.shared.prominentTab == .library ? .prominent : nil) {
                 NavigationStack(path: $libraryPath) {
-                    if container?.serverState.activeServer == nil { LocalMusicView() }
-                    else { LibraryView() }
+                    Group {
+                        if container?.serverState.activeServer == nil { LocalMusicView() }
+                        else { LibraryView() }
+                    }
+                    .trialTitleBarHiding()
                 }
             }
 
@@ -116,6 +123,7 @@ struct MainTabView: View {
                 Tab("Playlists", systemImage: "music.note.list", value: AppTab.playlists) {
                     NavigationStack(path: $playlistsPath) {
                         PlaylistListView()
+                            .trialTitleBarHiding()
                             .resolvesHomeDestinations()
                     }
                 }

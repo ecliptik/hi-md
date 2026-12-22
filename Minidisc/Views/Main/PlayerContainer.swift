@@ -17,16 +17,23 @@ final class PlayerContainerConfiguration {
     var accessoryColorScheme: ColorScheme = .light
     private(set) var attachExpandedPlayer = false
     private(set) var expandPlayer = false
+    /// Fixed while the player is open, so changing the setting can't switch it halfway.
+    private(set) var crossFades = false
     var dragOffset: CGFloat = 0
     @ObservationIgnored var transitionArtwork: PlayerArtworkSnapshot?
 
+    /// Growing out of the mini player takes its place; cross-fading happens above it.
+    var replacesAccessory: Bool { attachExpandedPlayer && !crossFades }
+
     func animation(reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .interpolatingSpring(duration: 0.3, bounce: 0, initialVelocity: 0)
+        if crossFades { return .easeInOut(duration: 0.25) }
+        return reduceMotion ? nil : .interpolatingSpring(duration: 0.3, bounce: 0, initialVelocity: 0)
     }
 
     func present(artwork: PlayerArtworkSnapshot?) {
         guard !attachExpandedPlayer, minimisedPlayerRect.width > 0 else { return }
         transitionArtwork = artwork
+        crossFades = InterfaceTrial.shared.playerOpening == .crossFade
         attachExpandedPlayer = true
     }
 
@@ -40,7 +47,8 @@ final class PlayerContainerConfiguration {
     func dismiss(reduceMotion: Bool) {
         guard expandPlayer else { return }
         withAnimation(animation(reduceMotion: reduceMotion), completionCriteria: .removed) {
-            dragOffset = 0
+            // A cross-fading player fades where the finger left it.
+            if !crossFades { dragOffset = 0 }
             expandPlayer = false
         } completion: {
             // The morph has already reached the accessory. Reattaching it must not start
@@ -49,6 +57,7 @@ final class PlayerContainerConfiguration {
             transaction.disablesAnimations = true
             withTransaction(transaction) {
                 self.attachExpandedPlayer = false
+                self.dragOffset = 0
             }
         }
     }
@@ -62,6 +71,8 @@ final class PlayerContainerConfiguration {
 
 struct PlayerContainer: View {
     let configuration: PlayerContainerConfiguration
+    /// The full player over the tabs, rather than the mini player in the tab bar's accessory.
+    let isOverlay: Bool
     @Environment(\.appContainer) private var container
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
@@ -69,7 +80,7 @@ struct PlayerContainer: View {
     @Namespace private var artworkNamespace
 
     var body: some View {
-        if configuration.attachExpandedPlayer {
+        if isOverlay || configuration.replacesAccessory {
             expandedContainer
         } else {
             // Measure the system's accessory proposal, not the mini-player's intrinsic
@@ -96,6 +107,9 @@ struct PlayerContainer: View {
 
     private var expandedContainer: some View {
         let expanded = configuration.expandPlayer
+        let crossFades = configuration.crossFades
+        // Cross-fading, the card always fills the window and only its content fades.
+        let fillsWindow = expanded || crossFades
         let rect = configuration.minimisedPlayerRect
         return GeometryReader { geometry in
             let safeArea = geometry.safeAreaInsets
@@ -103,7 +117,7 @@ struct PlayerContainer: View {
                               height: geometry.size.height + safeArea.top + safeArea.bottom)
             ZStack {
                 if expanded {
-                    FullPlayerView(artworkNamespace: reduceMotion ? nil : artworkNamespace,
+                    FullPlayerView(artworkNamespace: reduceMotion || crossFades ? nil : artworkNamespace,
                                    contentInsets: safeArea, initialArtwork: configuration.transitionArtwork,
                                    dismissAction: dismiss)
                         .toastOverlay(reservesMiniPlayerSpace: false)
@@ -111,13 +125,14 @@ struct PlayerContainer: View {
                         // Gone before the card lands on the accessory: fading over the whole morph
                         // left it tinting the mini-player until the overlay was swapped back.
                         .transition(.asymmetric(insertion: .opacity,
-                                                removal: .opacity.animation(.easeOut(duration: 0.15))))
+                                                removal: crossFades ? .opacity
+                                                    : .opacity.animation(.easeOut(duration: 0.15))))
                 }
             }
-            .frame(width: expanded ? size.width : rect.width,
-                   height: expanded ? size.height : rect.height)
+            .frame(width: fillsWindow ? size.width : rect.width,
+                   height: fillsWindow ? size.height : rect.height)
             .overlay(alignment: .bottom) {
-                if !expanded {
+                if !fillsWindow {
                     miniPlayer(isAttached: true)
                         .environment(\.colorScheme, configuration.accessoryColorScheme)
                         .frame(height: rect.height)
@@ -125,7 +140,7 @@ struct PlayerContainer: View {
                         .transition(.opacity)
                 }
             }
-            .modifier(PlayerContainerPosition(configuration: configuration, expanded: expanded,
+            .modifier(PlayerContainerPosition(configuration: configuration, expanded: fillsWindow,
                                               minimisedRect: rect))
             .gesture(PlayerDismissGesture { translation in
                 configuration.dragOffset = max(0, translation.y)

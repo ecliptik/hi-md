@@ -66,6 +66,12 @@ Outcome: the four remaining audio schemas are adopted. Add to library and Love s
 
 Outcome so far: `systemPrefersReducedResourceUsage` pauses the playlist hero's per-frame gradient, the Wrapped mesh backgrounds and the now-playing bars (item 7), and Wrapped text follows Dynamic Type through a capped `scaledFont` helper (item 8). Corrections to the items below: `toolbarVerticalCompressionBehavior` only offers `.automatic` and `.prefersToolbarItems`, and `presentationPlacement` only chooses leading, center or trailing for wide windows, so it belongs with the iPad work. Items 1, 2, 3 and 5 change how the app looks and feels, so they wait until the app can be tried on a device.
 
+Trial (2026-12-21, branch `feat/ios27-phase4`): Settings > Application > "iOS 27 trial" switches between today's behaviour and the new one for items 1, 2 and 5, so they can be compared on a device from one build. `InterfaceTrial.swift` is temporary: keep the chosen behaviours, then delete it. What was learned:
+- **Item 1:** the full player is an overlay that grows out of the mini player, not a zoom transition, and `crossFade` is documented for sheets only. The trial cross-fades the overlay itself, which keeps swipe-down to dismiss.
+- **Item 2:** `toolbarMinimizationBehavior` only supports the navigation bar and has to be on each page; around the `NavigationStack` it does nothing. SDK 27.3 does have `prefersTabBar`.
+- **Item 3:** the album, artist and playlist pages already use `ToolbarOverflowMenu` and `visibilityPriority`. Settings on Home is now `topBarPinnedTrailing`.
+- **Item 5:** one tab can be prominent. It gets its own button beside the bar and replaces Search there when the bar minimises.
+
 
 1. **Player presentation.** Try `NavigationTransition.crossFade` against the current zoom for opening the full player.
 2. **Vertical space.** With a mini player and a minimising tab bar, use `toolbarVerticalCompressionBehavior(.prefersTabBar)` (27.1), `toolbarMinimizationBehavior(_:for:)` and `toolbarMinimizationRestoration(.atScrollEdge)` so the mini player and tab bar stop competing on scroll.
