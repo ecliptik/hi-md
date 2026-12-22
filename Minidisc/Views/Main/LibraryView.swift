@@ -109,6 +109,7 @@ struct LibraryView: View {
             .padding(.top, MinidiscSpacing.m)
             .padding(.bottom, MinidiscSpacing.xl)
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("Library")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {
@@ -124,72 +125,69 @@ struct LibraryView: View {
             CreatePlaylistSheet()
         }
         .navigationDestination(for: HomeDestination.self) { destination in
-            Group {
-                switch destination {
-                case .libraryAlbums:
-                    AlbumsListView()
-                case .libraryArtists:
-                    ArtistListView()
-                case .librarySongs:
-                    SongsListView()
-                case .libraryPlaylists:
-                    PlaylistListView(zoomNamespace: playlistZoomNamespace)
-                case .libraryFavorites:
-                    FavoritesView()
-                case .libraryDownloads:
-                    DownloadedView()
-                case .album(let album):
-                    AlbumDetailView(
-                        album: album,
-                        zoomSourceId: album.id,
-                        zoomNamespace: recentlyAddedZoomNamespace,
-                        coverArtId: album.coverArt,
-                        initialDominantColor: colorExtractor.dominantColor(for: album.coverArt ?? album.id, image: nil),
-                        initialCoverImage: artworkImageCache.cachedImage(for: album.coverArt ?? album.id)
-                    )
-                case .artist(let artist):
-                    ArtistDetailView(artist: artist)
-                case .playlist(let playlist):
-                    PlaylistDetailView(
-                        playlist: playlist,
-                        coverArtId: playlist.coverArt ?? playlist.id,
-                        initialCoverImage: artworkImageCache.cachedImage(for: playlist.coverArt ?? playlist.id),
-                        zoomSourceId: playlist.id,
-                        zoomNamespace: playlistZoomNamespace
-                    )
-                case .downloadedAlbum(let display):
-                    AlbumDetailView(albumId: display.albumId, albumName: display.name, coverArtId: display.coverArtId, mode: .downloadedOnly)
-                case .albumById(let id, let name, _, let coverArtId):
-                    AlbumDetailView(
-                        albumId: id,
-                        albumName: name,
-                        zoomSourceId: id,
-                        zoomNamespace: pinnedZoomNamespace,
-                        coverArtId: coverArtId,
-                        initialCoverImage: artworkImageCache.cachedImage(for: coverArtId ?? id)
-                    )
-                case .playlistById(let id, let name, let coverArtId):
-                    PlaylistDetailView(
-                        playlistId: id,
-                        name: name,
-                        coverArtId: coverArtId,
-                        initialCoverImage: artworkImageCache.cachedImage(for: coverArtId ?? id),
-                        zoomSourceId: id,
-                        zoomNamespace: pinnedZoomNamespace
-                    )
-                case .artistById(let id, let name, let coverArtId):
-                    ArtistDetailView(artist: ArtistID3(id: id, name: name, coverArt: coverArtId))
-                case .artistBestOf(let id, let name, let coverArtId):
-                    ArtistBestOfView(artistId: id, artistName: name, coverArtId: coverArtId)
-                case .recentlyAdded(let coverArtId):
-                    RecentlyAddedView(coverArtId: coverArtId)
-                case .offlineArtist(let artist):
-                    OfflineArtistAlbumsView(artist: artist)
-                case .offlineAlbum(let album):
-                    AlbumDetailView(albumId: album.albumId, albumName: album.albumName, coverArtId: album.coverArtId)
-                }
+            switch destination {
+            case .libraryAlbums:
+                AlbumsListView()
+            case .libraryArtists:
+                ArtistListView()
+            case .librarySongs:
+                SongsListView()
+            case .libraryPlaylists:
+                PlaylistListView(zoomNamespace: playlistZoomNamespace)
+            case .libraryFavorites:
+                FavoritesView()
+            case .libraryDownloads:
+                DownloadedView()
+            case .album(let album):
+                AlbumDetailView(
+                    album: album,
+                    zoomSourceId: album.id,
+                    zoomNamespace: recentlyAddedZoomNamespace,
+                    coverArtId: album.coverArt,
+                    initialDominantColor: colorExtractor.dominantColor(for: album.coverArt ?? album.id, image: nil),
+                    initialCoverImage: artworkImageCache.cachedImage(for: album.coverArt ?? album.id)
+                )
+            case .artist(let artist):
+                ArtistDetailView(artist: artist)
+            case .playlist(let playlist):
+                PlaylistDetailView(
+                    playlist: playlist,
+                    coverArtId: playlist.coverArt ?? playlist.id,
+                    initialCoverImage: artworkImageCache.cachedImage(for: playlist.coverArt ?? playlist.id),
+                    zoomSourceId: playlist.id,
+                    zoomNamespace: playlistZoomNamespace
+                )
+            case .downloadedAlbum(let display):
+                AlbumDetailView(albumId: display.albumId, albumName: display.name, coverArtId: display.coverArtId, mode: .downloadedOnly)
+            case .albumById(let id, let name, _, let coverArtId):
+                AlbumDetailView(
+                    albumId: id,
+                    albumName: name,
+                    zoomSourceId: id,
+                    zoomNamespace: pinnedZoomNamespace,
+                    coverArtId: coverArtId,
+                    initialCoverImage: artworkImageCache.cachedImage(for: coverArtId ?? id)
+                )
+            case .playlistById(let id, let name, let coverArtId):
+                PlaylistDetailView(
+                    playlistId: id,
+                    name: name,
+                    coverArtId: coverArtId,
+                    initialCoverImage: artworkImageCache.cachedImage(for: coverArtId ?? id),
+                    zoomSourceId: id,
+                    zoomNamespace: pinnedZoomNamespace
+                )
+            case .artistById(let id, let name, let coverArtId):
+                ArtistDetailView(artist: ArtistID3(id: id, name: name, coverArt: coverArtId))
+            case .artistBestOf(let id, let name, let coverArtId):
+                ArtistBestOfView(artistId: id, artistName: name, coverArtId: coverArtId)
+            case .recentlyAdded(let coverArtId):
+                RecentlyAddedView(coverArtId: coverArtId)
+            case .offlineArtist(let artist):
+                OfflineArtistAlbumsView(artist: artist)
+            case .offlineAlbum(let album):
+                AlbumDetailView(albumId: album.albumId, albumName: album.albumName, coverArtId: album.coverArtId)
             }
-            .trialTitleBarHiding()
         }
         .onAppear { localPinnedItems = allPinnedItems }
         .onChange(of: allPinnedItems.count) { _, _ in localPinnedItems = allPinnedItems }

@@ -48,6 +48,7 @@ struct AlbumsListView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Albums")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {

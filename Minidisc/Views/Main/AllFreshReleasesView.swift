@@ -29,6 +29,7 @@ struct AllFreshReleasesView: View {
                 scrollContent
             }
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("Fresh Releases")
         .navigationBarTitleDisplayMode(.inline)
         .task { await vm.loadReleases() }

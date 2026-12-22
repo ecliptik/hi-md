@@ -118,6 +118,7 @@ struct LocalMusicView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle(Text("Local Files", tableName: "LocalMusic"))
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {

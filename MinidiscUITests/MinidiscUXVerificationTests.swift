@@ -985,7 +985,7 @@ final class MinidiscUXVerificationTests: XCTestCase {
 
     func testFixturePlaylistMenuAndRowPlayback() async throws {
         try await openFixtureArtworkPlaylist()
-        try tap(app.buttons["playlist.detail.play"], named: "playlist-detail-start-first-song")
+        try tap(app.buttons["playlist.detail.play"].firstMatch, named: "playlist-detail-start-first-song")
         try require(app.buttons["Pause"].firstMatch, timeout: 8)
         try tap(try visibleMiniPlayerButton("Pause"), named: "playlist-detail-pause-first-song")
         let miniControl = try visibleMiniPlayerButton("Lecture")

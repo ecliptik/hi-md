@@ -47,6 +47,7 @@ struct LibraryFacetListView: View {
             }
         }
         .listStyle(.plain)
+        .hidesTitleBarOnScroll()
         .navigationTitle(Text(title))
         .searchable(text: $filter)
         .navigationDestination(for: LibraryFacet.self) { facet in
@@ -110,6 +111,7 @@ struct LibraryFacetSongsView: View {
             }
         }
         .listStyle(.plain)
+        .hidesTitleBarOnScroll()
         .navigationTitle(facet.name)
         .task(id: facet) { await load() }
         .miniPlayerBottomMargin()

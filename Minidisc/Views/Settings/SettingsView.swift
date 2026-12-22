@@ -837,7 +837,6 @@ private struct ApplicationSettingsView: View {
             if SiriKitEntitlement.isPresent {
                 SiriSettingsSection()
             }
-            InterfaceTrialSection()
             ApplicationDebugSection()
         }
         .formStyle(.grouped)

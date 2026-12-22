@@ -182,6 +182,7 @@ struct ArtistDetailView: View {
                 skeletonGrid
             }
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
         .navigationBarBackButtonHidden(true)
@@ -746,6 +747,7 @@ private struct ArtistTopSongsCollectionView: View {
             .padding(MinidiscSpacing.l)
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Top Songs")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -866,6 +868,7 @@ private struct SimilarArtistsCollectionView: View {
             .padding(MinidiscSpacing.l)
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Similar Artists")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedArtist) { recommendation in

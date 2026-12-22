@@ -17,6 +17,7 @@ struct DownloadedView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Downloads")
         .toolbarTitleDisplayMode(.inline)
     }

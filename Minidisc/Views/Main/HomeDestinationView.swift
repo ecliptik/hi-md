@@ -65,6 +65,6 @@ struct HomeDestinationView: View {
 extension View {
     /// Makes `NavigationLink(value: HomeDestination)` work inside this view's navigation stack.
     func resolvesHomeDestinations() -> some View {
-        navigationDestination(for: HomeDestination.self) { HomeDestinationView(destination: $0).trialTitleBarHiding() }
+        navigationDestination(for: HomeDestination.self) { HomeDestinationView(destination: $0) }
     }
 }

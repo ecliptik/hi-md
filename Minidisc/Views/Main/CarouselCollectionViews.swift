@@ -34,6 +34,7 @@ struct AlbumCarouselCollectionView: View {
             .padding(MinidiscSpacing.l)
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -70,6 +71,7 @@ struct PlaylistCarouselCollectionView: View {
             .padding(MinidiscSpacing.l)
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }

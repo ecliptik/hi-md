@@ -21,6 +21,7 @@ struct HomeView: View {
                 LoadingStateView()
             }
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("Home")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {
@@ -38,7 +39,6 @@ struct HomeView: View {
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .navigationDestination(for: HomeDestination.self) { destination in
             resolve(destination)
-                .trialTitleBarHiding()
         }
         .task(id: LoadIdentity(serverID: container?.serverState.activeServer?.id, online: isOnline)) {
             guard let c = container, let serverID = c.serverState.activeServer?.id else { return }

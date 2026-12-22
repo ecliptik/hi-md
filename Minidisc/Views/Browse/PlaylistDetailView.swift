@@ -429,6 +429,7 @@ struct PlaylistDetailView: View {
         .minidiscContentWidth()
         .background(bodyColor.ignoresSafeArea())
         .environment(\.minidiscPlayingAccent, heroIconColor)
+        .hidesTitleBarOnScroll(!isEditing)
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
         .navigationBarBackButtonHidden(true)

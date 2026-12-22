@@ -19,6 +19,7 @@ struct ArtistListView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Artists")
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
@@ -169,6 +170,7 @@ struct OfflineArtistAlbumsView: View {
             }
         }
         .listStyle(.plain)
+        .hidesTitleBarOnScroll()
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayModeInline()
         .minidiscContentWidth()

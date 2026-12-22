@@ -45,6 +45,7 @@ struct RadioListView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Radio")
         .task(id: container?.serverState.isOnline) {
             guard container?.serverState.isOnline == true else { return }

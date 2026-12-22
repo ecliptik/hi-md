@@ -19,6 +19,7 @@ struct PlaylistListView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Playlists")
         .toolbarTitleDisplayMode(.inline)
         .searchable(text: $searchText, prompt: "Find a playlist")

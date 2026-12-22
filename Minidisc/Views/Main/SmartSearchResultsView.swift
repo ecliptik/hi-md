@@ -60,6 +60,7 @@ struct SmartSearchResultsView: View {
             }
         }
         .listStyle(.plain)
+        .hidesTitleBarOnScroll()
         .navigationTitle(request.text)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: request) { await load() }

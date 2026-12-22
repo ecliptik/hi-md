@@ -50,6 +50,7 @@ struct RecentlyAddedView: View {
                 trackList
             }
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
         .toolbarBackground(.hidden, for: .navigationBar)

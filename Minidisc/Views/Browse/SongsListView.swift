@@ -27,6 +27,7 @@ struct SongsListView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Songs")
         .toolbarTitleDisplayMode(.inline)
         .sheet(item: $songSelection) { SongSelectionSheet(request: $0) }
