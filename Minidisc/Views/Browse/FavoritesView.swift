@@ -16,6 +16,7 @@ struct FavoritesView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle("Favorites")
         .toolbarTitleDisplayMode(.inline)
         .task(id: container?.serverState.accessSnapshot) {

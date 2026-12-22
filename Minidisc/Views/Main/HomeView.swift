@@ -21,6 +21,7 @@ struct HomeView: View {
                 LoadingStateView()
             }
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("Home")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {
@@ -29,7 +30,8 @@ struct HomeView: View {
                     AutoCachingIndicator(sync: sync) { showSettings = true }
                 }
             }
-            ToolbarItem(placement: .primaryAction) {
+            // Settings stays put; the caching indicator is the one to go when space runs out.
+            ToolbarItem(placement: .topBarPinnedTrailing) {
                 Button("Settings", systemImage: "gearshape.fill") { showSettings = true }
                     .tint(.primary)
             }

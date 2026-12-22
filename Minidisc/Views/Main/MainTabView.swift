@@ -104,7 +104,10 @@ struct MainTabView: View {
 
             }
 
-            Tab("Library", systemImage: "music.note.square.stack.fill", value: AppTab.library) {
+            // Stands out with its own button beside the bar, in Search's place when the bar shrinks.
+            // Without a server it's the only tab, with nothing to stand out from.
+            Tab("Library", systemImage: "music.note.square.stack.fill", value: AppTab.library,
+                role: container?.serverState.activeServer == nil ? nil : .prominent) {
                 NavigationStack(path: $libraryPath) {
                     if container?.serverState.activeServer == nil { LocalMusicView() }
                     else { LibraryView() }

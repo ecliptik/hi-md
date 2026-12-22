@@ -57,6 +57,7 @@ struct ArtistBestOfView: View {
                 trackList
             }
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
         .toolbarBackground(.hidden, for: .navigationBar)

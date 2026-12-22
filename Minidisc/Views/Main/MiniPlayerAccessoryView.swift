@@ -12,8 +12,18 @@ struct MiniPlayerAccessoryView: View {
     @Environment(DominantColorExtractor.self) private var colorExtractor
     @State private var dragOffset: CGFloat = 0
     /// The playing cover's colour, darkened for white text; clear until it is known.
-    @State private var coverTint: Color = .clear
+    @State private var loadedTint: Color?
     @State private var isAnimatingSwipe = false
+
+    /// The full player hands over to a new mini player, so start from the colour already known for
+    /// this cover instead of flashing untinted until the task below has run.
+    private var coverTint: Color {
+        if let loadedTint { return loadedTint }
+        guard let state = container?.playerState else { return .clear }
+        let id = state.isLiveStream ? state.currentRadio?.coverArt : (state.currentTrack?.coverArtId ?? state.currentTrack?.id)
+        guard let id, let cached = colorExtractor.cachedColor(for: id), cached != .clear else { return .clear }
+        return Self.tint(for: cached)
+    }
 
     private let swipeThreshold: CGFloat = 100
     private let velocityThreshold: CGFloat = 200
@@ -193,7 +203,7 @@ struct MiniPlayerAccessoryView: View {
     @Environment(\.colorScheme) private var colorSchemeFallback
 
     private func loadCoverTint(_ coverArtId: String) async {
-        guard !coverArtId.isEmpty else { coverTint = .clear; return }
+        guard !coverArtId.isEmpty else { loadedTint = .clear; return }
         let color: Color
         if let cached = colorExtractor.cachedColor(for: coverArtId) {
             color = cached
@@ -202,7 +212,7 @@ struct MiniPlayerAccessoryView: View {
             color = colorExtractor.dominantColor(for: coverArtId, image: image)
         }
         let tint = color == .clear ? .clear : Self.tint(for: color)
-        withAnimation(.easeInOut(duration: 0.3)) { coverTint = tint }
+        withAnimation(.easeInOut(duration: 0.3)) { loadedTint = tint }
     }
 
     /// The album screen's dark bottom colour, darkened like the full player's backdrop so white

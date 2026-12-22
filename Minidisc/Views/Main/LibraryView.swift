@@ -109,6 +109,7 @@ struct LibraryView: View {
             .padding(.top, MinidiscSpacing.m)
             .padding(.bottom, MinidiscSpacing.xl)
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("Library")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar {

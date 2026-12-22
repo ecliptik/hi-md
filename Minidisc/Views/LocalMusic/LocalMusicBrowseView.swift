@@ -152,6 +152,7 @@ struct LocalMusicBrowseView: View {
             }
         }
         .minidiscContentWidth()
+        .hidesTitleBarOnScroll()
         .navigationTitle(Text(category.title))
         .toolbarTitleDisplayMode(.inline)
         .searchable(text: $search)

@@ -60,6 +60,7 @@ struct DiscoverView: View {
             // ones below into place rather than jumping.
             .animation(.easeInOut(duration: 0.3), value: sectionLayout)
         }
+        .hidesTitleBarOnScroll()
         .navigationTitle("Discover")
         .toolbarTitleDisplayMode(.inlineLarge)
         .minidiscContentWidth()

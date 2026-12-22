@@ -370,6 +370,7 @@ struct AlbumDetailView: View {
         .background(AlbumDetailPageBackground(palette: palette))
         .environment(\.minidiscPlayingAccent, palette.contentColor)
         .environment(\.colorScheme, palette.preferredContentScheme ?? colorScheme)
+        .hidesTitleBarOnScroll()
         .navigationTitle("")
         .navigationBarTitleDisplayModeInline()
         .navigationBarBackButtonHidden(true)
